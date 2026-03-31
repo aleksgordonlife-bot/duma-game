@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Государственная Дума РФ | Диагональная карта | Реформы | Кризис-эффект</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a1a2a 0%, #0a2a3a 100%);
+            color: #eef;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Эффект покраснения от кризиса */
+        body.crisis-effect {
+            background: linear-gradient(135deg, #3a1a1a 0%, #4a2a2a 100%);
+            box-shadow: inset 0 0 100px rgba(255, 0, 0, 0.3);
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #d4af37;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .player-stats {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .stat.crisis {
+            background: #8b3a3a;
+            animation: pulse 1s infinite;
+        }
+
+        .election-timer {
+            background: #d4af37;
+            color: #0a1a2a;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-family: monospace;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .main-container {
+            display: flex;
+            padding: 15px;
+            gap: 15px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .duma-map-panel {
+            flex: 2;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hall-title {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .hall-title h3 {
+            font-size: 14px;
+        }
+
+        .hall-title p {
+            font-size: 10px;
+            color: #aaa;
+        }
+
+        /* Диагональное расположение мест */
+        .diagonal-parliament {
+            background: linear-gradient(145deg, #2a3a4a, #1a2a3a);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .presidium {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .presidium-seat {
+            display: inline-block;
+            background: #d4af37;
+            color: #0a1a2a;
+            padding: 6px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .diagonal-grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .diagonal-row {
+            display: flex;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .seat {
+            width: 22px;
+            height: 22px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .seat:hover {
+            transform: scale(1.15);
+            filter: brightness(1.2);
+            z-index: 10;
+        }
+
+        .seat-legend {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 15px;
+            font-size: 11px;
+            padding: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 30px;
+        }
+
+        /* Вкладки */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-top: 15px;
+            border-bottom: 1px solid #2a4a6a;
+        }
+
+        .tab-btn {
+            background: rgba(0,0,0,0.5);
+            border: none;
+            padding: 8px 20px;
+            color: #eef;
+            cursor: pointer;
+            border-radius: 10px 10px 0 0;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background: #d4af37;
+            color: #0a1a2a;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 0 0 12px 12px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .news-item {
+            padding: 6px;
+            border-bottom: 1px solid #2a4a6a;
+            font-size: 11px;
+        }
+
+        .law-item {
+            background: rgba(255,255,255,0.05);
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 8px;
+            font-size: 11px;
+        }
+
+        .sidebar-panel {
+            flex: 1.2;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .faction-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .faction-card {
+            background: linear-gradient(135deg, #1a2a3a, #0f1a24);
+            border-radius: 10px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid;
+        }
+
+        .faction-card.active {
+            background: linear-gradient(135deg, #2a3a4a, #1a2a3a);
+            box-shadow: 0 0 8px rgba(212,175,55,0.3);
+        }
+
+        .faction-seats {
+            font-size: 18px;
+            font-weight: bold;
+            color: #d4af37;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #2a3a4a;
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 4px 0;
+        }
+
+        .btn {
+            background: #2a4a6a;
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.2s;
+            margin: 2px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4af37, #b8941f);
+            color: #0a1a2a;
+        }
+
+        .btn-danger {
+            background: #8b3a3a;
+        }
+
+        .btn-success {
+            background: #2a8a5a;
+        }
+
+        .vote-buttons {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .vote-stats {
+            display: flex;
+            gap: 12px;
+            font-size: 11px;
+            margin-top: 5px;
+            flex-wrap: wrap;
+        }
+
+        .election-banner {
+            background: linear-gradient(135deg, #d4af37, #b8941f);
+            color: #0a1a2a;
+            padding: 8px;
+            border-radius: 10px;
+            text-align: center;
+            animation: pulse 1.5s infinite;
+            font-weight: bold;
+        }
+
+        .reform-panel {
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 10px;
+            padding: 8px;
+            margin-top: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a2a3a, #0a1a2a);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 450px;
+            width: 90%;
+            border: 2px solid #d4af37;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            background: #0a1a2a;
+            border: 1px solid #2a4a6a;
+            color: white;
+            border-radius: 8px;
+        }
+
+        h3 {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .chat-panel {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            padding: 10px;
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            font-size: 11px;
+        }
+
+        .chat-message {
+            padding: 3px;
+            border-bottom: 1px solid #2a4a6a;
+        }
+
+        .victory-screen, .defeat-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        @media (max-width: 900px) {
+            .seat { width: 14px; height: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🏛️ ГОСУДАРСТВЕННАЯ ДУМА РФ | VIII созыв</div>
+        <div class="player-stats">
+            <div class="stat">👤 <span id="playerName">Игрок</span></div>
+            <div class="stat">💰 <span id="playerMoney">0</span> ₽</div>
+            <div class="stat">⭐ <span id="playerRating">0</span>%</div>
+            <div class="stat" id="crisisStat">⚠️ Кризис: <span id="crisisLevel">0</span>%</div>
+            <div class="election-timer" id="electionTimer">⏰ Выборы через: 10:00</div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="duma-map-panel">
+            <div class="hall-title">
+                <h3>🗳️ ЗАЛ ПЛЕНАРНЫХ ЗАСЕДАНИЙ</h3>
+                <p>450 мест • Диагональное расположение • Цвета фиксированы до выборов</p>
+            </div>
+            <div class="diagonal-parliament">
+                <div class="presidium">
+                    <div class="presidium-seat">🏛️ ПРЕЗИДИУМ ГОСУДАРСТВЕННОЙ ДУМЫ</div>
+                </div>
+                <div id="diagonalRows" class="diagonal-grid"></div>
+            </div>
+            <div class="seat-legend" id="seatLegend"></div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('news')">📰 СМИ / НОВОСТИ</button>
+                <button class="tab-btn" onclick="switchTab('laws')">📜 ЗАКОНОПРОЕКТЫ</button>
+            </div>
+            <div id="newsTab" class="tab-content active">
+                <div id="newsFeed" style="max-height: 250px; overflow-y: auto;"></div>
+            </div>
+            <div id="lawsTab" class="tab-content">
+                <div id="lawsList" style="max-height: 250px; overflow-y: auto;"></div>
+            </div>
+        </div>
+
+        <div class="sidebar-panel">
+            <div id="electionAlert"></div>
+
+            <h3>📊 Фракции</h3>
+            <div id="factionsGrid" class="faction-grid"></div>
+
+            <h3>⚡ Депутатская деятельность</h3>
+            <button class="btn btn-primary" onclick="showLawModal()">📜 Внести законопроект</button>
+            <button class="btn" onclick="showRallyModal()">🎤 Провести митинг</button>
+            <button class="btn btn-danger" onclick="sabotageRulingParty()">💣 Саботаж (8000₽)</button>
+            
+            <div id="reformPanel" class="reform-panel" style="display: none;">
+                <h3>📋 ПРАВЯЩАЯ ПАРТИЯ: РЕФОРМЫ</h3>
+                <button class="btn btn-success" onclick="startReform()">🏛️ Провести реформу (снижение кризиса на 3-7%)</button>
+                <p style="font-size: 10px; margin-top: 5px;">Стоимость: 15000₽ • Влияет на рейтинг</p>
+            </div>
+
+            <div class="chat-panel">
+                <h3>💬 Чат фракций</h3>
+                <div id="chatMessages" class="chat-messages"></div>
+                <div style="display: flex; gap: 5px; margin-top: 5px;">
+                    <input type="text" id="chatInput" placeholder="Сообщение..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+                    <button class="btn" onclick="sendChatMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="createPartyModal" class="modal"><div class="modal-content">
+        <h3>🎨 СОЗДАНИЕ ПАРТИИ</h3>
+        <input type="text" id="partyName" placeholder="Название партии">
+        <input type="color" id="partyColor" value="#aa66ff">
+        <select id="partyIdeology">
+            <option value="Либерализм">Либерализм</option>
+            <option value="Консерватизм">Консерватизм</option>
+            <option value="Социализм">Социализм</option>
+            <option value="Национализм">Национализм</option>
+            <option value="Центризм" selected>Центризм</option>
+            <option value="Экологизм">Экологизм</option>
+        </select>
+        <button class="btn btn-primary" onclick="createPlayerParty()">Создать партию</button>
+        <button class="btn" onclick="closeModal('createPartyModal')">Отмена</button>
+    </div></div>
+
+    <div id="lawModal" class="modal"><div class="modal-content">
+        <h3>📜 Законопроект</h3>
+        <input type="text" id="lawName" placeholder="Название закона">
+        <textarea id="lawDesc" placeholder="Описание..."></textarea>
+        <select id="lawEffect">
+            <option value="economy_up">📈 Экономический рост (+5% экономики)</option>
+            <option value="social">🤝 Соцпрограммы (+3% рейтинг правящей партии)</option>
+            <option value="military">⚔️ Военный бюджет (+10 влияние)</option>
+            <option value="corruption">💼 Антикоррупционный (-5% кризиса)</option>
+        </select>
+        <button class="btn btn-primary" onclick="proposeLaw()">Внести</button>
+        <button class="btn" onclick="closeModal('lawModal')">Отмена</button>
+    </div></div>
+
+    <div id="rallyModal" class="modal"><div class="modal-content">
+        <h3>🎤 Митинг</h3>
+        <select id="rallyCity" style="width:100%">
+            <option value="">Выберите город</option>
+        </select>
+        <select id="rallyType">
+            <option value="support">Митинг поддержки (+3% рейтинга, 3000₽)</option>
+            <option value="protest">Протестный (-2% рейтинг лидера, 5000₽)</option>
+            <option value="campaign">Предвыборный (+5% рейтинг, 8000₽)</option>
+        </select>
+        <button class="btn btn-primary" onclick="organizeRally()">Провести</button>
+        <button class="btn" onclick="closeModal('rallyModal')">Отмена</button>
+    </div></div>
+
+    <script>
+        const russianCities = ["Москва", "Санкт-Петербург", "Новосибирск", "Екатеринбург", "Казань", "Нижний Новгород", "Челябинск", "Самара", "Омск", "Ростов-на-Дону", "Уфа", "Красноярск", "Пермь", "Воронеж", "Волгоград", "Краснодар", "Саратов", "Тюмень", "Ижевск", "Барнаул", "Иркутск", "Владивосток", "Ярославль"];
+
+        const TOTAL_SEATS = 450;
+        const ELECTION_INTERVAL = 10 * 60 * 1000;
+
+        let factions = [
+            { id: 1, name: "Единая Россия", color: "#3366cc", ideology: "Консерватизм", leader: "В.Путин", seats: 314, rating: 42, influence: 80, isPlayerParty: false, isBot: true, votedOnLaw: null },
+            { id: 2, name: "КПРФ", color: "#cc3333", ideology: "Социализм", leader: "Г.Зюганов", seats: 56, rating: 20, influence: 40, isPlayerParty: false, isBot: true, votedOnLaw: null },
+            { id: 3, name: "Справедливая Россия", color: "#33cc66", ideology: "Социал-демократия", leader: "С.Миронов", seats: 28, rating: 16, influence: 30, isPlayerParty: false, isBot: true, votedOnLaw: null },
+            { id: 4, name: "ЛДПР", color: "#33cc33", ideology: "Национализм", leader: "Л.Слуцкий", seats: 22, rating: 14, influence: 28, isPlayerParty: false, isBot: true, votedOnLaw: null },
+            { id: 5, name: "Новые люди", color: "#ffaa44", ideology: "Либерализм", leader: "А.Нечаев", seats: 15, rating: 12, influence: 22, isPlayerParty: false, isBot: true, votedOnLaw: null }
+        ];
+        
+        let currentPlayer = null;
+        let laws = [];
+        let news = [];
+        let chatMessages = [];
+        let electionActive = false;
+        let nextElectionTime = null;
+        let gameInterval;
+        let electionTimerInterval;
+        let botInterval;
+        let nextId = 100;
+        
+        let economyHealth = 70;
+        let crisisLevel = 30;
+        let rulingPartyId = 1;
+        let fixedSeatColors = [];
+
+        // ========== ДИАГОНАЛЬНОЕ РАСПОЛОЖЕНИЕ МЕСТ ==========
+        function generateFixedSeatColors() {
+            let deputies = [];
+            factions.forEach(f => {
+                for (let i = 0; i < f.seats; i++) {
+                    deputies.push({ factionId: f.id, color: f.color, name: f.name });
+                }
+            });
+            while (deputies.length < TOTAL_SEATS) {
+                deputies.push(null);
+            }
+            for (let i = deputies.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deputies[i], deputies[j]] = [deputies[j], deputies[i]];
+            }
+            fixedSeatColors = deputies;
+        }
+        
+        function renderDiagonalParliament() {
+            const container = document.getElementById('diagonalRows');
+            container.innerHTML = '';
+            
+            // Диагональное расположение: каждый следующий ряд на 1 место больше
+            const rows = 27;
+            let seatIndex = 0;
+            
+            for (let row = 0; row < rows; row++) {
+                const seatsInRow = Math.min(30, Math.floor(15 + row * 0.8));
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'diagonal-row';
+                
+                // Диагональный сдвиг: каждый ряд смещается вправо
+                const shift = Math.floor(row * 0.5);
+                rowDiv.style.marginLeft = `${shift * 3}px`;
+                
+                for (let s = 0; s < seatsInRow && seatIndex < TOTAL_SEATS; s++) {
+                    const deputy = fixedSeatColors[seatIndex];
+                    const seat = document.createElement('div');
+                    seat.className = 'seat';
+                    
+                    if (deputy) {
+                        seat.style.backgroundColor = deputy.color;
+                        seat.title = `${deputy.name} (депутат)`;
+                        if (currentPlayer && deputy.factionId === currentPlayer.partyId) {
+                            seat.style.border = '2px solid #d4af37';
+                        }
+                    } else {
+                        seat.style.backgroundColor = '#3a4a5a';
+                        seat.title = 'Вакантное место';
+                    }
+                    
+                    rowDiv.appendChild(seat);
+                    seatIndex++;
+                }
+                container.appendChild(rowDiv);
+            }
+            
+            const legend = document.getElementById('seatLegend');
+            legend.innerHTML = factions.map(f => `
+                <span style="display:inline-flex;align-items:center;gap:4px;">
+                    <span style="width:12px;height:12px;background:${f.color};border-radius:2px;"></span>
+                    ${f.name} (${f.ideology}): ${f.seats} ${f.isBot ? '🤖' : '👤'}
+                </span>
+            `).join('');
+        }
+
+        // ========== ЭФФЕКТ КРАСНОГО ЭКРАНА ==========
+        function updateCrisisEffect() {
+            const body = document.body;
+            const redIntensity = Math.min(0.8, crisisLevel / 100);
+            if (crisisLevel > 20) {
+                body.classList.add('crisis-effect');
+                body.style.boxShadow = `inset 0 0 ${50 + crisisLevel * 2}px rgba(255, 0, 0, ${redIntensity * 0.6})`;
+            } else {
+                body.classList.remove('crisis-effect');
+                body.style.boxShadow = '';
+            }
+        }
+
+        // ========== РЕФОРМЫ ДЛЯ ЛИДИРУЮЩЕЙ ПАРТИИ ==========
+        function startReform() {
+            const rulingParty = factions.find(f => f.id === rulingPartyId);
+            
+            if (!currentPlayer || currentPlayer.partyId !== rulingPartyId) {
+                alert("Только правящая партия может проводить реформы!");
+                return;
+            }
+            
+            if (currentPlayer.money < 15000) {
+                alert("Не хватает 15000₽ на проведение реформы!");
+                return;
+            }
+            
+            currentPlayer.money -= 15000;
+            const reduction = Math.floor(Math.random() * 5) + 3; // 3-7%
+            const oldCrisis = crisisLevel;
+            crisisLevel = Math.max(0, crisisLevel - reduction);
+            
+            // Влияние на рейтинг
+            const ratingChange = Math.floor(Math.random() * 4) + 1;
+            rulingParty.rating = Math.min(100, rulingParty.rating + ratingChange);
+            if (currentPlayer) currentPlayer.rating = rulingParty.rating;
+            
+            addNews(`🏛️ ПРАВЯЩАЯ ПАРТИЯ "${rulingParty.name}" провела масштабную реформу! Кризис снижен на ${reduction}% (${oldCrisis}% → ${crisisLevel}%). Рейтинг +${ratingChange}%!`);
+            
+            updateUI();
+            saveGameData();
+        }
+
+        // ========== ВЫБОРЫ ==========
+        function startElections() {
+            if (electionActive) return;
+            electionActive = true;
+            addNews("🗳️ НАЧАЛИСЬ ВЫБОРЫ! Голосование продлится 60 секунд.");
+            updateUI();
+            setTimeout(() => finishElections(), 60000);
+        }
+        
+        function finishElections() {
+            if (!electionActive) return;
+            electionActive = false;
+            
+            const totalRating = factions.reduce((sum, f) => sum + f.rating, 0);
+            let remainingSeats = TOTAL_SEATS;
+            
+            factions.forEach(f => {
+                const newSeats = Math.floor((f.rating / totalRating) * TOTAL_SEATS);
+                f.seats = newSeats;
+                remainingSeats -= newSeats;
+            });
+            
+            if (remainingSeats > 0) {
+                const topParty = factions.reduce((max, f) => f.rating > max.rating ? f : max, factions[0]);
+                topParty.seats += remainingSeats;
+            }
+            
+            const winner = factions.reduce((max, f) => f.seats > max.seats ? f : max, factions[0]);
+            rulingPartyId = winner.id;
+            
+            generateFixedSeatColors();
+            
+            addNews(`🏆 ВЫБОРЫ ЗАВЕРШЕНЫ! Побеждает "${winner.name}" (${winner.ideology}) с ${winner.seats} местами!`);
+            
+            if (winner.isPlayerParty && winner.seats >= 226) {
+                showVictory(`ПОБЕДА! Ваша партия "${winner.name}" получила ${winner.seats} мест!`);
+            }
+            
+            renderDiagonalParliament();
+            updateUI();
+            saveGameData();
+        }
+        
+        function scheduleNextElection() {
+            nextElectionTime = Date.now() + ELECTION_INTERVAL;
+            startElectionTimer();
+        }
+        
+        function startElectionTimer() {
+            if (electionTimerInterval) clearInterval(electionTimerInterval);
+            electionTimerInterval = setInterval(() => {
+                if (nextElectionTime) {
+                    const remaining = nextElectionTime - Date.now();
+                    if (remaining <= 0) {
+                        clearInterval(electionTimerInterval);
+                        startElections();
+                        scheduleNextElection();
+                    } else {
+                        const minutes = Math.floor(remaining / 60000);
+                        const seconds = Math.floor((remaining % 60000) / 1000);
+                        document.getElementById('electionTimer').innerHTML = `⏰ Выборы через: ${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+                    }
+                }
+            }, 1000);
+        }
+
+        // ========== СОЗДАНИЕ ПАРТИИ ==========
+        function showCreatePartyModal() {
+            document.getElementById('createPartyModal').style.display = 'flex';
+        }
+        
+        function createPlayerParty() {
+            const name = document.getElementById('partyName').value;
+            const color = document.getElementById('partyColor').value;
+            const ideology = document.getElementById('partyIdeology').value;
+            
+            if (!name) { alert("Введите название партии!"); return; }
+            
+            const newParty = {
+                id: nextId++,
+                name: name,
+                color: color,
+                ideology: ideology,
+                leader: "Вы",
+                seats: 0,
+                rating: 8,
+                influence: 15,
+                isPlayerParty: true,
+                isBot: false,
+                votedOnLaw: null
+            };
+            factions.push(newParty);
+            currentPlayer = {
+                partyId: newParty.id,
+                name: name,
+                money: 40000,
+                rating: 8,
+                influence: 15,
+                ideology: ideology
+            };
+            addNews(`🎉 Создана новая партия "${name}" (${ideology})! Цвет: ${color}. Участвуйте в выборах!`);
+            closeModal('createPartyModal');
+            updateUI();
+            saveGameData();
+        }
+
+        // ========== ЗАКОНОПРОЕКТЫ ==========
+        function showLawModal() {
+            if (!currentPlayer) { showCreatePartyModal(); return; }
+            document.getElementById('lawModal').style.display = 'flex';
+        }
+        
+        function proposeLaw() {
+            const name = document.getElementById('lawName').value;
+            const desc = document.getElementById('lawDesc').value;
+            const effect = document.getElementById('lawEffect').value;
+            
+            if (!name) { alert("Введите название!"); return; }
+            if (currentPlayer.money < 5000) { alert("Не хватает 5000₽!"); return; }
+            
+            currentPlayer.money -= 5000;
+            const playerParty = factions.find(f => f.id === currentPlayer.partyId);
+            
+            factions.forEach(f => { f.votedOnLaw = null; });
+            
+            const newLaw = {
+                id: Date.now(),
+                name: name,
+                description: desc || "Законопроект",
+                effect: effect,
+                author: playerParty.name,
+                votesFor: 0,
+                votesAgainst: 0,
+                votesAbstain: 0,
+                neededVotes: 226,
+                status: 'pending'
+            };
+            
+            laws.push(newLaw);
+            addNews(`📜 Закон "${name}" внесён фракцией "${playerParty.name}"`);
+            closeModal('lawModal');
+            document.getElementById('lawName').value = '';
+            document.getElementById('lawDesc').value = '';
+            renderLawsList();
+            saveGameData();
+        }
+        
+        function voteOnLaw(lawId, voteType) {
+            const law = laws.find(l => l.id === lawId);
+            if (!law || law.status !== 'pending') return;
+            
+            const playerParty = factions.find(f => f.id === currentPlayer?.partyId);
+            if (!playerParty) return;
+            
+            if (playerParty.votedOnLaw === lawId) {
+                alert("Ваша фракция уже проголосовала!");
+                return;
+            }
+            
+            playerParty.votedOnLaw = lawId;
+            
+            if (voteType === 'for') {
+                law.votesFor += playerParty.seats;
+                addNews(`🗳️ Фракция "${playerParty.name}" (${playerParty.seats} голосов) проголосовала ЗА`);
+            } else if (voteType === 'against') {
+                law.votesAgainst += playerParty.seats;
+                addNews(`🗳️ Фракция "${playerParty.name}" (${playerParty.seats} голосов) проголосовала ПРОТИВ`);
+            } else {
+                law.votesAbstain += playerParty.seats;
+                addNews(`🗳️ Фракция "${playerParty.name}" (${playerParty.seats} голосов) ВОЗДЕРЖАЛАСЬ`);
+            }
+            
+            factions.forEach(f => {
+                if (f.isBot && f.votedOnLaw !== lawId && f.seats > 0) {
+                    f.votedOnLaw = lawId;
+                    const botVote = Math.random();
+                    if (botVote < 0.5) law.votesFor += f.seats;
+                    else if (botVote < 0.8) law.votesAgainst += f.seats;
+                    else law.votesAbstain += f.seats;
+                }
+            });
+            
+            const votedCount = factions.filter(f => f.votedOnLaw === lawId).length;
+            const activeFactions = factions.filter(f => f.seats > 0).length;
+            
+            if (law.votesFor >= law.neededVotes) {
+                law.status = 'passed';
+                addNews(`✅ ЗАКОН ПРИНЯТ! "${law.name}" набрал ${law.votesFor} голосов ЗА.`);
+                applyLawEffect(law.effect);
+                factions.forEach(f => { if (f.votedOnLaw === lawId) f.votedOnLaw = null; });
+            } else if (law.votesAgainst >= law.neededVotes) {
+                law.status = 'rejected';
+                addNews(`❌ ЗАКОН ОТКЛОНЁН! Против проголосовало ${law.votesAgainst} депутатов.`);
+                factions.forEach(f => { if (f.votedOnLaw === lawId) f.votedOnLaw = null; });
+            } else if (votedCount === activeFactions) {
+                if (law.votesFor > law.votesAgainst) {
+                    law.status = 'passed';
+                    addNews(`✅ ЗАКОН ПРИНЯТ относительным большинством!`);
+                    applyLawEffect(law.effect);
+                } else {
+                    law.status = 'rejected';
+                    addNews(`❌ ЗАКОН ОТКЛОНЁН!`);
+                }
+                factions.forEach(f => { if (f.votedOnLaw === lawId) f.votedOnLaw = null; });
+            }
+            
+            renderLawsList();
+            saveGameData();
+            updateUI();
+        }
+        
+        function applyLawEffect(effect) {
+            const rulingParty = factions.find(f => f.id === rulingPartyId);
+            switch(effect) {
+                case 'economy_up':
+                    economyHealth = Math.min(100, economyHealth + 5);
+                    crisisLevel = Math.max(0, crisisLevel - 3);
+                    addNews(`📈 Экономика выросла на 5%! Кризис снизился.`);
+                    break;
+                case 'social':
+                    if (rulingParty) rulingParty.rating = Math.min(100, rulingParty.rating + 3);
+                    addNews(`🤝 Соцпрограммы повысили рейтинг правящей партии на 3%!`);
+                    break;
+                case 'military':
+                    if (currentPlayer) currentPlayer.influence += 10;
+                    economyHealth = Math.max(0, economyHealth - 2);
+                    addNews(`⚔️ Военный бюджет увеличен. Влияние +10, экономика -2%`);
+                    break;
+                case 'corruption':
+                    crisisLevel = Math.max(0, crisisLevel - 5);
+                    addNews(`💼 Антикоррупционный закон снизил кризис на 5%!`);
+                    break;
+            }
+            updateUI();
+        }
+        
+        function renderLawsList() {
+            const container = document.getElementById('lawsList');
+            const pendingLaws = laws.filter(l => l.status === 'pending');
+            
+            if (pendingLaws.length === 0) {
+                container.innerHTML = '<div style="color:#888; text-align:center;">Нет законопроектов</div>';
+                return;
+            }
+            
+            container.innerHTML = pendingLaws.map(l => {
+                const playerParty = currentPlayer ? factions.find(f => f.id === currentPlayer.partyId) : null;
+                const hasVoted = playerParty ? playerParty.votedOnLaw === l.id : false;
+                
+                return `
+                    <div class="law-item">
+                        <strong>${l.name}</strong><br>
+                        <small>${l.description}</small><br>
+                        <small>Автор: ${l.author}</small>
+                        <div class="vote-stats">
+                            <span style="color:#6a8a5a;">✅ ЗА: ${l.votesFor}</span>
+                            <span style="color:#cc6666;">❌ ПРОТИВ: ${l.votesAgainst}</span>
+                            <span style="color:#ccaaff;">⭕ ВОЗД.: ${l.votesAbstain}</span>
+                        </div>
+                        ${currentPlayer && !hasVoted ? `
+                            <div class="vote-buttons">
+                                <button class="btn btn-success" onclick="voteOnLaw(${l.id}, 'for')">✅ ЗА</button>
+                                <button class="btn btn-danger" onclick="voteOnLaw(${l.id}, 'against')">❌ ПРОТИВ</button>
+                                <button class="btn" onclick="voteOnLaw(${l.id}, 'abstain')">⭕ ВОЗДЕРЖАТЬСЯ</button>
+                            </div>
+                        ` : (hasVoted ? '<small>✓ Ваша фракция проголосовала</small>' : '')}
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // ========== МИТИНГИ ==========
+        function showRallyModal() {
+            if (!currentPlayer) { showCreatePartyModal(); return; }
+            document.getElementById('rallyModal').style.display = 'flex';
+        }
+        
+        function organizeRally() {
+            const city = document.getElementById('rallyCity').value;
+            const type = document.getElementById('rallyType').value;
+            if (!city) { alert("Выберите город!"); return; }
+            
+            let cost = 3000, ratingGain = 0;
+            if (type === 'support') { cost = 3000; ratingGain = 3; }
+            else if (type === 'protest') { cost = 5000; ratingGain = -2; }
+            else { cost = 8000; ratingGain = 5; }
+            
+            if (currentPlayer.money < cost) { alert(`Не хватает ${cost}₽!`); return; }
+            
+            currentPlayer.money -= cost;
+            const playerParty = factions.find(f => f.id === currentPlayer.partyId);
+            
+            if (type === 'protest') {
+                const ruling = factions.find(f => f.id === rulingPartyId);
+                if (ruling) ruling.rating = Math.max(0, ruling.rating + ratingGain);
+                addNews(`😤 Протестный митинг в ${city} снизил рейтинг правящей партии на ${Math.abs(ratingGain)}%!`);
+            } else {
+                playerParty.rating = Math.min(100, playerParty.rating + ratingGain);
+                currentPlayer.rating = playerParty.rating;
+                addNews(`🎪 Митинг в ${city} повысил рейтинг "${playerParty.name}" на ${ratingGain}%!`);
+            }
+            
+            closeModal('rallyModal');
+            updateUI();
+            saveGameData();
+        }
+        
+        function sabotageRulingParty() {
+            if (!currentPlayer) { showCreatePartyModal(); return; }
+            const playerParty = factions.find(f => f.id === currentPlayer.partyId);
+            const rulingParty = factions.find(f => f.id === rulingPartyId);
+            
+            if (playerParty.id === rulingPartyId) { alert("Нельзя саботировать свою партию!"); return; }
+            if (currentPlayer.money < 8000) { alert("Нужно 8000₽!"); return; }
+            
+            currentPlayer.money -= 8000;
+            rulingParty.rating = Math.max(0, rulingParty.rating - 4);
+            crisisLevel = Math.min(100, crisisLevel + 3);
+            economyHealth = Math.max(0, economyHealth - 2);
+            
+            addNews(`💣 Скандал! Фракция "${playerParty.name}" атаковала правящую партию. Рейтинг -4%! Кризис +3%`);
+            updateUI();
+            saveGameData();
+        }
+        
+        function botAction() {
+            factions.forEach(faction => {
+                if (faction.isBot && faction.seats > 0 && Math.random() < 0.3) {
+                    const action = Math.random();
+                    
+                    if (action < 0.5 && laws.filter(l => l.status === 'pending').length < 5) {
+                        const lawNames = ["О защите прав граждан", "О развитии экономики", "О социальной поддержке", "О цифровизации", "Об образовании"];
+                        const effects = ["economy_up", "social", "military", "corruption"];
+                        const newLaw = {
+                            id: Date.now() + Math.random(),
+                            name: `${faction.name}: ${lawNames[Math.floor(Math.random() * lawNames.length)]}`,
+                            description: `Законопроект, внесённый фракцией ${faction.name}`,
+                            effect: effects[Math.floor(Math.random() * effects.length)],
+                            author: faction.name,
+                            votesFor: 0,
+                            votesAgainst: 0,
+                            votesAbstain: 0,
+                            neededVotes: 226,
+                            status: 'pending'
+                        };
+                        laws.push(newLaw);
+                        addNews(`📜 Фракция "${faction.name}" внесла законопроект "${newLaw.name}"`);
+                    } else if (action < 0.8 && faction.id !== rulingPartyId) {
+                        const ruling = factions.find(f => f.id === rulingPartyId);
+                        if (ruling) {
+                            ruling.rating = Math.max(5, ruling.rating - 1);
+                            addNews(`💬 Фракция "${faction.name}" раскритиковала правящую партию! Рейтинг власти -1%`);
+                        }
+                    } else if (action < 0.95) {
+                        faction.rating = Math.min(100, faction.rating + 1);
+                        addNews(`📊 Фракция "${faction.name}" провела успешную PR-кампанию! Рейтинг +1%`);
+                    }
+                }
+            });
+            renderLawsList();
+            updateUI();
+            saveGameData();
+        }
+        
+        function addNews(message) {
+            news.unshift({ id: Date.now(), message, date: new Date().toLocaleTimeString() });
+            if (news.length > 30) news.pop();
+            updateNewsFeed();
+            saveGameData();
+        }
+        
+        function updateNewsFeed() {
+            const container = document.getElementById('newsFeed');
+            container.innerHTML = news.slice(0, 15).map(n => `<div class="news-item"><div>📰 ${n.message}</div><div style="font-size:9px; color:#d4af37;">${n.date}</div></div>`).join('');
+        }
+        
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text || !currentPlayer) return;
+            chatMessages.unshift({ id: Date.now(), player: currentPlayer.name, message: text, time: new Date().toLocaleTimeString() });
+            if (chatMessages.length > 40) chatMessages.pop();
+            updateChat();
+            input.value = '';
+            saveGameData();
+        }
+        
+        function updateChat() {
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = chatMessages.slice(0, 20).map(m => `<div class="chat-message"><strong>${m.player}</strong> <small>${m.time}</small><br>${m.message}</div>`).join('');
+        }
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            if (tab === 'news') {
+                document.querySelector('.tab-btn:first-child').classList.add('active');
+                document.getElementById('newsTab').classList.add('active');
+            } else {
+                document.querySelector('.tab-btn:last-child').classList.add('active');
+                document.getElementById('lawsTab').classList.add('active');
+                renderLawsList();
+            }
+        }
+        
+        function updateUI() {
+            if (currentPlayer) {
+                document.getElementById('playerName').innerHTML = `${currentPlayer.name} (${currentPlayer.ideology || '?'})`;
+                document.getElementById('playerMoney').innerHTML = Math.floor(currentPlayer.money);
+                document.getElementById('playerRating').innerHTML = currentPlayer.rating;
+            }
+            document.getElementById('crisisLevel').innerHTML = Math.floor(crisisLevel);
+            
+            const crisisStat = document.getElementById('crisisStat');
+            if (crisisLevel > 60) crisisStat.classList.add('crisis');
+            else crisisStat.classList.remove('crisis');
+            
+            updateCrisisEffect();
+            
+            const factionsGrid = document.getElementById('factionsGrid');
+            factions.sort((a, b) => b.seats - a.seats);
+            factionsGrid.innerHTML = factions.map(f => `
+                <div class="faction-card ${f.isPlayerParty ? 'active' : ''}" style="border-left-color: ${f.color}">
+                    <div><strong style="color:${f.color}">${f.name}</strong> ${f.id === rulingPartyId ? '👑' : ''} ${f.isBot ? '🤖' : '👤'}</div>
+                    <div class="faction-seats">🏛️ ${f.seats}</div>
+                    <div class="progress-bar"><div style="width:${(f.seats/TOTAL_SEATS)*100}%; height:100%; background:${f.color}"></div></div>
+                    <div>⭐ ${Math.floor(f.rating)}% | ${f.ideology}</div>
+                </div>
+            `).join('');
+            
+            const reformPanel = document.getElementById('reformPanel');
+            const rulingParty = factions.find(f => f.id === rulingPartyId);
+            if (currentPlayer && rulingParty && currentPlayer.partyId === rulingParty.id) {
+                reformPanel.style.display = 'block';
+            } else {
+                reformPanel.style.display = 'none';
+            }
+            
+            const electionDiv = document.getElementById('electionAlert');
+            if (electionActive) {
+                electionDiv.innerHTML = `<div class="election-banner">🗳️ ВЫБОРЫ ИДУТ! Голосование закончится через 60 сек.</div>`;
+            } else {
+                electionDiv.innerHTML = '';
+            }
+            
+            renderDiagonalParliament();
+        }
+        
+        function gameTick() {
+            if (currentPlayer) {
+                const playerParty = factions.find(f => f.id === currentPlayer.partyId);
+                if (playerParty && playerParty.seats > 0) {
+                    currentPlayer.money += playerParty.seats * 15;
+                }
+            }
+            
+            const rulingParty = factions.find(f => f.id === rulingPartyId);
+            if (rulingParty && crisisLevel > 50) {
+                rulingParty.rating = Math.max(5, rulingParty.rating - 0.5);
+                if (Math.random() < 0.15) addNews(`⚠️ Кризис ${Math.floor(crisisLevel)}% давит на рейтинг правящей партии!`);
+            }
+            
+            if (crisisLevel >= 85) {
+                showDefeat(`ГОСУДАРСТВЕННЫЙ КРАХ! Кризис достиг ${Math.floor(crisisLevel)}%. Игра окончена.`);
+            }
+            
+            updateUI();
+            saveGameData();
+        }
+        
+        function showVictory(message) {
+            const div = document.createElement('div');
+            div.className = 'victory-screen';
+            div.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#d4af37,#b8941f);display:flex;justify-content:center;align-items:center;z-index:2000;';
+            div.innerHTML = `<div style="background:#0a1a2a;padding:40px;border-radius:20px;text-align:center;"><h1>🏆 ПОБЕДА!</h1><p>${message}</p><button class="btn btn-primary" onclick="location.reload()">Новая игра</button></div>`;
+            document.body.appendChild(div);
+            if (gameInterval) clearInterval(gameInterval);
+            if (electionTimerInterval) clearInterval(electionTimerInterval);
+            if (botInterval) clearInterval(botInterval);
+        }
+        
+        function showDefeat(message) {
+            const div = document.createElement('div');
+            div.className = 'defeat-screen';
+            div.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#6a2a2a,#4a1a1a);display:flex;justify-content:center;align-items:center;z-index:2000;';
+            div.innerHTML = `<div style="background:#0a1a2a;padding:40px;border-radius:20px;text-align:center;"><h1>💀 КРАХ</h1><p>${message}</p><button class="btn btn-primary" onclick="location.reload()">Начать заново</button></div>`;
+            document.body.appendChild(div);
+            if (gameInterval) clearInterval(gameInterval);
+            if (electionTimerInterval) clearInterval(electionTimerInterval);
+            if (botInterval) clearInterval(botInterval);
+        }
+        
+        function saveGameData() {
+            localStorage.setItem('duma_diagonal_game', JSON.stringify({
+                factions, laws, news, chatMessages, currentPlayer,
+                economyHealth, crisisLevel, rulingPartyId, nextElectionTime,
+                fixedSeatColors
+            }));
+        }
+        
+        function loadGameData() {
+            const saved = localStorage.getItem('duma_diagonal_game');
+            if (saved) {
+                const data = JSON.parse(saved);
+                if (data.factions) factions = data.factions;
+                laws = data.laws || [];
+                news = data.news || [];
+                chatMessages = data.chatMessages || [];
+                currentPlayer = data.currentPlayer;
+                economyHealth = data.economyHealth ?? 70;
+                crisisLevel = data.crisisLevel ?? 30;
+                rulingPartyId = data.rulingPartyId ?? 1;
+                nextElectionTime = data.nextElectionTime;
+                if (data.fixedSeatColors && data.fixedSeatColors.length > 0) {
+                    fixedSeatColors = data.fixedSeatColors;
+                } else {
+                    generateFixedSeatColors();
+                }
+            } else {
+                generateFixedSeatColors();
+            }
+            updateChat();
+            
+            if (!nextElectionTime || nextElectionTime < Date.now()) {
+                scheduleNextElection();
+            } else {
+                startElectionTimer();
+            }
+        }
+        
+        function initCitiesSelect() {
+            const select = document.getElementById('rallyCity');
+            select.innerHTML = '<option value="">Выберите город</option>' + 
+                russianCities.map(city => `<option value="${city}">${city}</option>`).join('');
+        }
+        
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function startGameLoop() { if (gameInterval) clearInterval(gameInterval); gameInterval = setInterval(() => gameTick(), 10000); }
+        function startBotLoop() { if (botInterval) clearInterval(botInterval); botInterval = setInterval(() => botAction(), 15000); }
+        
+        window.onclick = (e) => { if (e.target.classList?.contains('modal')) e.target.style.display = 'none'; };
+        
+        initCitiesSelect();
+        loadGameData();
+        if (!currentPlayer) {
+            setTimeout(() => { showCreatePartyModal(); }, 500);
+        }
+        renderDiagonalParliament();
+        startGameLoop();
+        startBotLoop();
+        updateUI();
+        renderLawsList();
+        
+        window.switchTab = switchTab;
+        window.voteOnLaw = voteOnLaw;
+        window.proposeLaw = proposeLaw;
+        window.organizeRally = organizeRally;
+        window.sabotageRulingParty = sabotageRulingParty;
+        window.showLawModal = showLawModal;
+        window.showRallyModal = showRallyModal;
+        window.startReform = startReform;
+        window.createPlayerParty = createPlayerParty;
+        window.closeModal = closeModal;
+        window.sendChatMessage = sendChatMessage;
+        window.showCreatePartyModal = showCreatePartyModal;
+    </script>
+</body>
+</html>
